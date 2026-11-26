@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="es-GT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Pan - Guatemala</title>
+    <style>
+        :root {
+            --primary: #d97706;
+            --primary-dark: #b45309;
+            --bg: #fef3c7;
+            --card: #ffffff;
+            --text: #1f2937;
+            --accent: #059669;
+            --blue: #2563eb;
+            --wa: #16a34a;
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 10px 10px 88px 10px;
+        }
+        .app {
+            max-width: 560px;
+            margin: auto;
+            background: var(--card);
+            border-radius: 14px;
+            padding: 14px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+        .header h1 {
+            font-size: 1.15rem;
+            margin: 0;
+            color: var(--primary-dark);
+        }
+        .tabs {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+            margin-bottom: 12px;
+        }
+        .tab-btn {
+            padding: 8px 4px;
+            border: 1px solid #e5e7eb;
+            background: #f9fafb;
+            border-radius: 8px;
+            font-size: 0.76rem;
+            font-weight: 700;
+            cursor: pointer;
+            color: #4b5563;
+        }
+        .tab-btn.active {
+            background: var(--primary);
+            color: #fff;
+            border-color: var(--primary);
+        }
+        .panel { display: none; }
+        .panel.active { display: block; }
+
+        label {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #4b5563;
+            margin-bottom: 3px;
+        }
+        input, select {
+            width: 100%;
+            padding: 7px 8px;
+            border: 1px solid #d1d5db;
+            border-radius: 7px;
+            font-size: 0.88rem;
+            background: #fff;
+        }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 8px; }
+
+        .ing-head, .ing-row {
+            display: grid;
+            grid-template-columns: 1.8fr 1fr 1fr 1fr auto;
+            gap: 5px;
+            align-items: center;
+        }
+        .ing-head { font-size: 0.68rem; color: #6b7280; margin-bottom: 4px; }
+        .ing-row { margin-bottom: 6px; }
+        .ing-list { max-height: 220px; overflow-y: auto; padding-right: 2px; }
+
+        .btn {
+            border: none;
+            border-radius: 8px;
+            padding: 8px 10px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            cursor: pointer;
+            color: #fff;
+        }
+        .btn:active { transform: scale(0.98); }
+        .btn-add { background: var(--accent); width: 100%; margin-top: 4px; }
+        .btn-save { background: var(--blue); }
+        .btn-wa { background: var(--wa); width: 100%; margin-top: 8px; }
+        .btn-gray { background: #6b7280; }
+        .btn-del { background: #ef4444; padding: 6px 8px; }
+
+        .btn-round-off {
+            background: #e5e7eb;
+            color: #374151;
+        }
+        .btn-round-on {
+            background: var(--accent);
+            color: #fff;
+        }
+
+        .round-bar {
+            display: grid;
+            grid-template-columns: 1.4fr 1fr;
+            gap: 8px;
+            align-items: end;
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            padding: 8px;
+            margin-bottom: 8px;
+        }
+
+        .prorrateo-box {
+            background: #f3f4f6;
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            padding: 9px;
+            margin-bottom: 10px;
+        }
+        .prorrateo-title {
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: #374151;
+            margin-bottom: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .prorrateo-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr 1fr auto;
+            gap: 6px;
+            align-items: end;
+        }
+
+        .res-box {
+            background: #fffbeb;
+            border: 1.5px solid var(--primary);
+            border-radius: 10px;
+            padding: 10px;
+            margin-top: 8px;
+        }
+        .res-row { display: flex; justify-content: space-between; font-size: 0.84rem; margin-bottom: 4px; }
+        .price-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+        .p-card {
+            background: #fff;
+            border: 1px solid #fcd34d;
+            border-radius: 8px;
+            padding: 8px;
+            text-align: center;
+        }
+        .p-card small { font-size: 0.7rem; font-weight: 700; color: #6b7280; }
+        .p-val { font-size: 1.15rem; font-weight: 800; color: var(--primary-dark); margin: 2px 0; }
+        .p-gan { font-size: 0.72rem; color: var(--accent); font-weight: 600; }
+
+        .sticky-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: #1f2937;
+            color: #fff;
+            padding: 8px 12px;
+            box-shadow: 0 -3px 10px rgba(0,0,0,0.2);
+            z-index: 50;
+        }
+        .sticky-inner {
+            max-width: 560px;
+            margin: auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+        .sticky-prices { display: flex; gap: 12px; font-size: 0.8rem; }
+        .sticky-prices strong { font-size: 1rem; color: #fbbf24; display: block; }
+
+        .receta-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 8px 10px;
+            margin-bottom: 6px;
+        }
+        .receta-item strong { display: block; font-size: 0.88rem; }
+        .receta-item span { font-size: 0.72rem; color: #6b7280; }
+    </style>
+</head>
+<body>
+
+<div class="app">
+    <div class="header">
+        <h1>🍞 Costos de Pan</h1>
+        <div style="display:flex; gap:6px;">
+            <button class="btn btn-save" onclick="guardarReceta()">💾 Guardar</button>
+            <button class="btn btn-gray" onclick="limpiarForm()">Limpiar</button>
+        </div>
+    </div>
+
+    <div class="tabs">
+        <button class="tab-btn active" onclick="cambiarTab('receta', this)">1. Receta</button>
+        <button class="tab-btn" onclick="cambiarTab('costos', this)">2. Costos</button>
+        <button class="tab-btn" onclick="cambiarTab('conv', this)">⚖️ Onz/g</button>
+        <button class="tab-btn" onclick="cambiarTab('guardadas', this)">📚 Guardadas</button>
+    </div>
+
+    <!-- PESTAÑA 1: RECETA -->
+    <div id="tab-receta" class="panel active">
+        <div style="margin-bottom:8px;">
+            <label>Nombre del pan o receta:</label>
+            <input type="text" id="nombreReceta" placeholder="Ej. Pan francés, shecas, cubiletes" oninput="recalcular()">
+        </div>
+        <div class="ing-head">
+            <span>Ingrediente</span>
+            <span>Paq (Q)</span>
+            <span>Total (g/ml)</span>
+            <span>Usado</span>
+            <span></span>
+        </div>
+        <div id="listaIngredientes" class="ing-list"></div>
+        <button class="btn btn-add" onclick="agregarIngrediente()">+ Agregar ingrediente</button>
+    </div>
+
+    <!-- PESTAÑA 2: COSTOS, MERMA Y VENTA -->
+    <div id="tab-costos" class="panel">
+        <div class="prorrateo-box">
+            <div class="prorrateo-title">
+                <span>🧮 Calcular gasto por tanda (cilindro, recibo, día)</span>
+                <span id="prevProrrateo" style="color:var(--primary-dark);">= Q0.00/tanda</span>
+            </div>
+            <div class="prorrateo-grid">
+                <div>
+                    <label>Rubro</label>
+                    <select id="proRubro" onchange="actualizarPrevProrrateo()">
+                        <option value="costoGas">Gas</option>
+                        <option value="costoLuzAgua">Luz / Agua</option>
+                        <option value="costoMaq">Maquinaria</option>
+                        <option value="costoManoObra">Mano de obra</option>
+                    </select>
+                </div>
+                <div>
+                    <label>Costo total</label>
+                    <input type="number" id="proMonto" placeholder="Q" step="0.01" oninput="actualizarPrevProrrateo()">
+                </div>
+                <div>
+                    <label>¿En cuántas tandas?</label>
+                    <input type="number" id="proTandas" placeholder="Ej. 20" min="1" step="1" oninput="actualizarPrevProrrateo()">
+                </div>
+                <button class="btn" style="background:var(--primary);" onclick="aplicarProrrateo()">Aplicar</button>
+            </div>
+        </div>
+
+        <div class="grid-3">
+            <div>
+                <label>Gas / Tanda:</label>
+                <input type="number" id="costoGas" value="5" step="0.01" oninput="recalcular()">
+            </div>
+            <div>
+                <label>Luz / Agua:</label>
+                <input type="number" id="costoLuzAgua" value="5" step="0.01" oninput="recalcular()">
+            </div>
+            <div>
+                <label>Maquinaria:</label>
+                <input type="number" id="costoMaq" value="2" step="0.01" oninput="recalcular()">
+            </div>
+        </div>
+        <div class="grid-3">
+            <div>
+                <label>Mano de obra:</label>
+                <input type="number" id="costoManoObra" value="15" step="0.01" oninput="recalcular()">
+            </div>
+            <div>
+                <label>Bolsas / Empaque:</label>
+                <input type="number" id="costoEmpaque" value="5" step="0.01" oninput="recalcular()">
+            </div>
+            <div>
+                <label>Otros gastos:</label>
+                <input type="number" id="costoOtros" value="0" step="0.01" oninput="recalcular()">
+            </div>
+        </div>
+        <div class="grid-2">
+            <div>
+                <label>Panes que salen (tanda):</label>
+                <input type="number" id="cantidadPanes" value="30" min="1" oninput="recalcular()">
+            </div>
+            <div>
+                <label>% Merma (dañados/perdidos):</label>
+                <input type="number" id="porcentajeMerma" value="3" min="0" max="99" step="0.5" oninput="recalcular()">
+            </div>
+        </div>
+        <div class="grid-2">
+            <div>
+                <label>% Ganancia al detalle:</label>
+                <input type="number" id="gananciaDetalle" value="50" oninput="recalcular()">
+            </div>
+            <div>
+                <label>% Ganancia al por mayor:</label>
+                <input type="number" id="gananciaMayor" value="25" oninput="recalcular()">
+            </div>
+        </div>
+
+        <!-- Redondeo opcional con un clic -->
+        <div class="round-bar">
+            <div>
+                <label>Redondear centavos (opcional)</label>
+                <button id="btnRedondeo" class="btn btn-round-off" style="width:100%;" onclick="toggleRedondeo()">
+                    Redondeo: Apagado
+                </button>
+            </div>
+            <div>
+                <label>Redondear a:</label>
+                <select id="pasoRedondeo" onchange="recalcular()">
+                    <option value="0.05">Q0.05 (5 centavos)</option>
+                    <option value="0.10" selected>Q0.10 (10 centavos)</option>
+                    <option value="0.50">Q0.50 (50 centavos)</option>
+                    <option value="1.00">Q1.00 (Quetzal cabal)</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="res-box">
+            <div class="res-row"><span>Ingredientes:</span><strong id="rIng">Q0.00</strong></div>
+            <div class="res-row"><span>Otros gastos de tanda:</span><strong id="rOtros">Q0.00</strong></div>
+            <div class="res-row"><span>Costo total de tanda:</span><strong id="rTotal">Q0.00</strong></div>
+            <div class="res-row"><span>Panes útiles (<span id="rUtiles">0</span>):</span><strong id="rUnit">Q0.00</strong></div>
+            <div class="price-cards">
+                <div class="p-card">
+                    <small>AL DETALLE</small>
+                    <div class="p-val" id="pDet">Q0.00</div>
+                    <div class="p-gan" id="gDet">Ganancia: Q0.00</div>
+                </div>
+                <div class="p-card">
+                    <small>AL POR MAYOR</small>
+                    <div class="p-val" id="pMay">Q0.00</div>
+                    <div class="p-gan" id="gMay">Ganancia: Q0.00</div>
+                </div>
+            </div>
+            <button class="btn btn-wa" onclick="copiarWA()">📲 Copiar resumen para WhatsApp</button>
+        </div>
+    </div>
+
+    <!-- PESTAÑA 3: CONVERTIDOR -->
+    <div id="tab-conv" class="panel">
+        <label>Convertidor rápido (1 onza = 28.35 gramos)</label>
+        <div class="grid-2">
+            <div>
+                <label>Gramos (g)</label>
+                <input type="number" id="convG" placeholder="Ej. 100" oninput="convertir('g')">
+            </div>
+            <div>
+                <label>Onzas (oz)</label>
+                <input type="number" id="convOz" placeholder="Ej. 3.53" oninput="convertir('oz')">
+            </div>
+        </div>
+    </div>
+
+    <!-- PESTAÑA 4: GUARDADAS Y RESPALDO -->
+    <div id="tab-guardadas" class="panel">
+        <div id="listaGuardadas"></div>
+        <div class="grid-2" style="margin-top:10px;">
+            <button class="btn btn-gray" onclick="exportarJSON()">⬇️ Descargar respaldo</button>
+            <button class="btn btn-gray" onclick="document.getElementById('fileImport').click()">⬆️ Cargar respaldo</button>
+            <input type="file" id="fileImport" accept=".json" style="display:none" onchange="importarJSON(event)">
+        </div>
+    </div>
+</div>
+
+<!-- Barra fija inferior -->
+<div class="sticky-bar">
+    <div class="sticky-inner">
+        <div class="sticky-prices">
+            <div>Detalle <strong id="barDet">Q0.00</strong></div>
+            <div>Por mayor <strong id="barMay">Q0.00</strong></div>
+            <div>Costo/u <strong id="barCost">Q0.00</strong></div>
+        </div>
+        <div style="display:flex; gap:6px;">
+            <button id="barBtnRound" class="btn btn-round-off" onclick="toggleRedondeo()" title="Redondear centavos">⚪ Red.</button>
+            <button class="btn btn-save" onclick="guardarReceta()">💾</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let redondeoActivo = false;
+    let textoWA = "";
+
+    window.onload = function() {
+        agregarIngrediente("Harina", 200, 45000, 1000);
+        renderGuardadas();
+        actualizarPrevProrrateo();
+        recalcular();
+    };
+
+    function cambiarTab(nombre, btn) {
+        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById('tab-' + nombre).classList.add('active');
+        btn.classList.add('active');
+    }
+
+    function toggleRedondeo() {
+        redondeoActivo = !redondeoActivo;
+        const btnCostos = document.getElementById('btnRedondeo');
+        const btnBar = document.getElementById('barBtnRound');
+
+        if (redondeoActivo) {
+            btnCostos.className = "btn btn-round-on";
+            btnCostos.innerText = "Redondeo: Activado";
+            btnBar.className = "btn btn-round-on";
+            btnBar.innerText = "🟢 Red.";
+        } else {
+            btnCostos.className = "btn btn-round-off";
+            btnCostos.innerText = "Redondeo: Apagado";
+            btnBar.className = "btn btn-round-off";
+            btnBar.innerText = "⚪ Red.";
+        }
+        recalcular();
+    }
+
+    function aplicarRedondeoPrecio(precio) {
+        if (!redondeoActivo) return precio;
+        const paso = parseFloat(document.getElementById('pasoRedondeo').value) || 0.10;
+        return Math.ceil((precio - 1e-9) / paso) * paso;
+    }
+
+    function calcularValorProrrateo() {
+        const monto = parseFloat(document.getElementById('proMonto').value) || 0;
+        const tandas = Math.max(1, parseFloat(document.getElementById('proTandas').value) || 1);
+        return monto / tandas;
+    }
+
+    function actualizarPrevProrrateo() {
+        const val = calcularValorProrrateo();
+        document.getElementById('prevProrrateo').innerText = `= Q${val.toFixed(2)}/tanda`;
+    }
+
+    function aplicarProrrateo() {
+        const destinoId = document.getElementById('proRubro').value;
+        const val = calcularValorProrrateo();
+        document.getElementById(destinoId).value = val.toFixed(2);
+        recalcular();
+    }
+
+    function convertir(tipo) {
+        const gEl = document.getElementById('convG');
+        const ozEl = document.getElementById('convOz');
+        if (tipo === 'g') {
+            const v = parseFloat(gEl.value);
+            ozEl.value = isNaN(v) ? '' : (v / 28.3495).toFixed(2);
+        } else {
+            const v = parseFloat(ozEl.value);
+            gEl.value = isNaN(v) ? '' : (v * 28.3495).toFixed(1);
+        }
+    }
+
+    function agregarIngrediente(nom="", costo="", total="", usado="") {
+        const div = document.createElement('div');
+        div.className = 'ing-row';
+        div.innerHTML = `
+            <input type="text" class="i-nom" placeholder="Ingrediente" value="${nom}" oninput="recalcular()">
+            <input type="number" class="i-cos" placeholder="Q" step="0.01" value="${costo}" oninput="recalcular()">
+            <input type="number" class="i-tot" placeholder="Total" step="0.01" value="${total}" oninput="recalcular()">
+            <input type="number" class="i-usa" placeholder="Usado" step="0.01" value="${usado}" oninput="recalcular()">
+            <button class="btn btn-del" onclick="this.parentElement.remove(); recalcular();">X</button>
+        `;
+        document.getElementById('listaIngredientes').appendChild(div);
+        recalcular();
+    }
+
+    function limpiarForm() {
+        document.getElementById('nombreReceta').value = "";
+        document.getElementById('listaIngredientes').innerHTML = "";
+        agregarIngrediente();
+        document.getElementById('costoGas').value = 0;
+        document.getElementById('costoLuzAgua').value = 0;
+        document.getElementById('costoMaq').value = 0;
+        document.getElementById('costoManoObra').value = 0;
+        document.getElementById('costoEmpaque').value = 0;
+        document.getElementById('costoOtros').value = 0;
+        document.getElementById('cantidadPanes').value = 30;
+        document.getElementById('porcentajeMerma').value = 3;
+        document.getElementById('gananciaDetalle').value = 50;
+        document.getElementById('gananciaMayor').value = 25;
+        recalcular();
+    }
+
+    function recalcular() {
+        const nomRec = document.getElementById('nombreReceta').value.trim() || "Receta";
+        const cos = document.querySelectorAll('.i-cos');
+        const tot = document.querySelectorAll('.i-tot');
+        const usa = document.querySelectorAll('.i-usa');
+
+        let tIng = 0;
+        for (let i = 0; i < cos.length; i++) {
+            const c = parseFloat(cos[i].value) || 0;
+            const t = parseFloat(tot[i].value) || 0;
+            const u = parseFloat(usa[i].value) || 0;
+            if (t > 0) tIng += (c / t) * u;
+        }
+
+        const tOtros =
+            (parseFloat(document.getElementById('costoGas').value) || 0) +
+            (parseFloat(document.getElementById('costoLuzAgua').value) || 0) +
+            (parseFloat(document.getElementById('costoMaq').value) || 0) +
+            (parseFloat(document.getElementById('costoManoObra').value) || 0) +
+            (parseFloat(document.getElementById('costoEmpaque').value) || 0) +
+            (parseFloat(document.getElementById('costoOtros').value) || 0);
+
+        const tCosto = tIng + tOtros;
+        const panes = Math.max(1, parseFloat(document.getElementById('cantidadPanes').value) || 1);
+        const merma = Math.min(99, Math.max(0, parseFloat(document.getElementById('porcentajeMerma').value) || 0));
+        const utiles = Math.max(0.1, panes * (1 - merma / 100));
+
+        const gDetP = parseFloat(document.getElementById('gananciaDetalle').value) || 0;
+        const gMayP = parseFloat(document.getElementById('gananciaMayor').value) || 0;
+
+        const cUnit = tCosto / utiles;
+        const pDetRaw = cUnit * (1 + gDetP / 100);
+        const pMayRaw = cUnit * (1 + gMayP / 100);
+
+        const pDet = aplicarRedondeoPrecio(pDetRaw);
+        const pMay = aplicarRedondeoPrecio(pMayRaw);
+
+        const gDet = (pDet * utiles) - tCosto;
+        const gMay = (pMay * utiles) - tCosto;
+
+        document.getElementById('rIng').innerText = 'Q' + tIng.toFixed(2);
+        document.getElementById('rOtros').innerText = 'Q' + tOtros.toFixed(2);
+        document.getElementById('rTotal').innerText = 'Q' + tCosto.toFixed(2);
+        document.getElementById('rUtiles').innerText = utiles.toFixed(1);
+        document.getElementById('rUnit').innerText = 'Q' + cUnit.toFixed(2);
+        document.getElementById('pDet').innerText = 'Q' + pDet.toFixed(2);
+        document.getElementById('pMay').innerText = 'Q' + pMay.toFixed(2);
+        document.getElementById('gDet').innerText = 'Ganancia: Q' + gDet.toFixed(2);
+        document.getElementById('gMay').innerText = 'Ganancia: Q' + gMay.toFixed(2);
+
+        document.getElementById('barDet').innerText = 'Q' + pDet.toFixed(2);
+        document.getElementById('barMay').innerText = 'Q' + pMay.toFixed(2);
+        document.getElementById('barCost').innerText = 'Q' + cUnit.toFixed(2);
+
+        const pasoTxt = document.getElementById('pasoRedondeo').value;
+        const roundTag = redondeoActivo ? ` _(redondeado a Q${pasoTxt})_` : "";
+
+        textoWA =
+`🍞 *${nomRec}*${roundTag}
+• Costo de tanda: Q${tCosto.toFixed(2)} | Panes útiles: ${utiles.toFixed(1)} (Merma ${merma}%)
+• Costo por pan: Q${cUnit.toFixed(2)}
+🛒 Al detalle (${gDetP}%): *Q${pDet.toFixed(2)}* (Ganancia: Q${gDet.toFixed(2)})
+📦 Al por mayor (${gMayP}%): *Q${pMay.toFixed(2)}* (Ganancia: Q${gMay.toFixed(2)})`;
+    }
+
+    function copiarWA() {
+        recalcular();
+        navigator.clipboard?.writeText(textoWA).then(() => alert("Resumen copiado para WhatsApp."))
+            .catch(() => prompt("Copia este texto para WhatsApp:", textoWA));
+    }
+
+    function guardarReceta() {
+        const nombre = document.getElementById('nombreReceta').value.trim();
+        if (!nombre) return alert("Escribe el nombre del pan o receta.");
+
+        const noms = document.querySelectorAll('.i-nom');
+        const cos = document.querySelectorAll('.i-cos');
+        const tot = document.querySelectorAll('.i-tot');
+        const usa = document.querySelectorAll('.i-usa');
+
+        const ingredientes = [];
+        for (let i = 0; i < noms.length; i++) {
+            ingredientes.push({
+                nombre: noms[i].value,
+                costo: cos[i].value,
+                total: tot[i].value,
+                usado: usa[i].value
+            });
+        }
+
+        const data = {
+            nombre,
+            ingredientes,
+            gas: document.getElementById('costoGas').value,
+            luzAgua: document.getElementById('costoLuzAgua').value,
+            maq: document.getElementById('costoMaq').value,
+            manoObra: document.getElementById('costoManoObra').value,
+            empaque: document.getElementById('costoEmpaque').value,
+            otros: document.getElementById('costoOtros').value,
+            panes: document.getElementById('cantidadPanes').value,
+            merma: document.getElementById('porcentajeMerma').value,
+            gDet: document.getElementById('gananciaDetalle').value,
+            gMay: document.getElementById('gananciaMayor').value
+        };
+
+        const lista = JSON.parse(localStorage.getItem('panV4Recetas') || '[]');
+        const idx = lista.findIndex(r => r.nombre.toLowerCase() === nombre.toLowerCase());
+        if (idx >= 0) lista[idx] = data; else lista.push(data);
+        localStorage.setItem('panV4Recetas', JSON.stringify(lista));
+        renderGuardadas();
+        alert(`Receta "${nombre}" guardada.`);
+    }
+
+    function renderGuardadas() {
+        const box = document.getElementById('listaGuardadas');
+        const lista = JSON.parse(localStorage.getItem('panV4Recetas') || '[]');
+        if (!lista.length) {
+            box.innerHTML = '<p style="font-size:0.8rem;color:#6b7280;text-align:center;">No hay recetas guardadas todavía.</p>';
+            return;
+        }
+        box.innerHTML = lista.map((r, i) => `
+            <div class="receta-item">
+                <div><strong>${r.nombre}</strong><span>${r.ingredientes.length} ing • ${r.panes} panes</span></div>
+                <div style="display:flex;gap:5px;">
+                    <button class="btn" style="background:var(--primary)" onclick="cargar(${i})">Cargar</button>
+                    <button class="btn btn-del" onclick="borrar(${i})">X</button>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function cargar(i) {
+        const r = JSON.parse(localStorage.getItem('panV4Recetas') || '[]')[i];
+        if (!r) return;
+        document.getElementById('nombreReceta').value = r.nombre;
+        document.getElementById('listaIngredientes').innerHTML = '';
+        r.ingredientes.forEach(x => agregarIngrediente(x.nombre, x.costo, x.total, x.usado));
+        document.getElementById('costoGas').value = r.gas ?? 0;
+        document.getElementById('costoLuzAgua').value = r.luzAgua ?? 0;
+        document.getElementById('costoMaq').value = r.maq ?? 0;
+        document.getElementById('costoManoObra').value = r.manoObra ?? 0;
+        document.getElementById('costoEmpaque').value = r.empaque ?? 0;
+        document.getElementById('costoOtros').value = r.otros ?? 0;
+        document.getElementById('cantidadPanes').value = r.panes ?? 30;
+        document.getElementById('porcentajeMerma').value = r.merma ?? 3;
+        document.getElementById('gananciaDetalle').value = r.gDet ?? 50;
+        document.getElementById('gananciaMayor').value = r.gMay ?? 25;
+        recalcular();
+        cambiarTab('receta', document.querySelectorAll('.tab-btn')[0]);
+    }
+
+    function borrar(i) {
+        if (!confirm("¿Seguro que quieres borrar esta receta?")) return;
+        const lista = JSON.parse(localStorage.getItem('panV4Recetas') || '[]');
+        lista.splice(i, 1);
+        localStorage.setItem('panV4Recetas', JSON.stringify(lista));
+        renderGuardadas();
+    }
+
+    function exportarJSON() {
+        const lista = JSON.parse(localStorage.getItem('panV4Recetas') || '[]');
+        if (!lista.length) return alert("No hay recetas guardadas para respaldar.");
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([JSON.stringify(lista, null, 2)], { type: "application/json" }));
+        a.download = "respaldo_recetas_pan.json";
+        a.click();
+    }
+
+    function importarJSON(e) {
+        const f = e.target.files[0];
+        if (!f) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+            try {
+                const imp = JSON.parse(ev.target.result);
+                if (!Array.isArray(imp)) throw new Error();
+                const cur = JSON.parse(localStorage.getItem('panV4Recetas') || '[]');
+                imp.forEach(r => {
+                    if (!r.nombre) return;
+                    const idx = cur.findIndex(x => x.nombre.toLowerCase() === r.nombre.toLowerCase());
+                    if (idx >= 0) cur[idx] = r; else cur.push(r);
+                });
+                localStorage.setItem('panV4Recetas', JSON.stringify(cur));
+                renderGuardadas();
+                alert("Respaldo cargado con éxito.");
+            } catch {
+                alert("El archivo seleccionado no es un respaldo válido.");
+            }
+            e.target.value = "";
+        };
+        reader.readAsText(f);
+    }
+</script>
+</body>
+</html>
