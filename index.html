@@ -24,7 +24,7 @@
             padding: 10px 10px 88px 10px;
         }
         .app {
-            max-width: 560px;
+            max-width: 580px;
             margin: auto;
             background: var(--card);
             border-radius: 14px;
@@ -45,16 +45,16 @@
         }
         .tabs {
             display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 6px;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 5px;
             margin-bottom: 12px;
         }
         .tab-btn {
-            padding: 8px 4px;
+            padding: 8px 3px;
             border: 1px solid #e5e7eb;
             background: #f9fafb;
             border-radius: 8px;
-            font-size: 0.76rem;
+            font-size: 0.72rem;
             font-weight: 700;
             cursor: pointer;
             color: #4b5563;
@@ -79,7 +79,7 @@
             padding: 7px 8px;
             border: 1px solid #d1d5db;
             border-radius: 7px;
-            font-size: 0.88rem;
+            font-size: 0.86rem;
             background: #fff;
         }
         .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
@@ -87,20 +87,82 @@
 
         .ing-head, .ing-row {
             display: grid;
-            grid-template-columns: 1.8fr 1fr 1fr 1fr auto;
-            gap: 5px;
+            grid-template-columns: 1.1fr 1.4fr 0.9fr 0.9fr 0.9fr auto;
+            gap: 4px;
             align-items: center;
         }
-        .ing-head { font-size: 0.68rem; color: #6b7280; margin-bottom: 4px; }
+        .ing-head { font-size: 0.66rem; color: #6b7280; margin-bottom: 4px; }
         .ing-row { margin-bottom: 6px; }
-        .ing-list { max-height: 220px; overflow-y: auto; padding-right: 2px; }
+        .ing-list { max-height: 240px; overflow-y: auto; padding-right: 2px; }
+
+        .insumo-form {
+            display: grid;
+            grid-template-columns: 1.6fr 1fr 1fr auto;
+            gap: 6px;
+            align-items: end;
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            padding: 9px;
+            margin-bottom: 10px;
+        }
+        .insumo-list { max-height: 230px; overflow-y: auto; }
+        .insumo-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 8px 10px;
+            margin-bottom: 6px;
+        }
+        .insumo-item strong { display: block; font-size: 0.88rem; }
+        .insumo-item span { font-size: 0.73rem; color: #6b7280; }
+
+        .conv-card {
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            padding: 10px;
+            margin-bottom: 10px;
+        }
+        .conv-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+        .conv-fields {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+        .conv-fields.invertido {
+            direction: rtl;
+        }
+        .conv-fields.invertido > div {
+            direction: ltr;
+        }
+        .densidad-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px dashed #e5e7eb;
+        }
+        .densidad-row label { margin: 0; font-size: 0.72rem; }
+        .densidad-row input { width: 95px; padding: 5px 7px; font-size: 0.8rem; }
 
         .btn {
             border: none;
             border-radius: 8px;
             padding: 8px 10px;
             font-weight: 700;
-            font-size: 0.85rem;
+            font-size: 0.84rem;
             cursor: pointer;
             color: #fff;
         }
@@ -110,6 +172,13 @@
         .btn-wa { background: var(--wa); width: 100%; margin-top: 8px; }
         .btn-gray { background: #6b7280; }
         .btn-del { background: #ef4444; padding: 6px 8px; }
+        .btn-invert {
+            background: #fffbeb;
+            color: var(--primary-dark);
+            border: 1px solid #fcd34d;
+            padding: 5px 9px;
+            font-size: 0.75rem;
+        }
 
         .btn-round-off {
             background: #e5e7eb;
@@ -187,7 +256,7 @@
             z-index: 50;
         }
         .sticky-inner {
-            max-width: 560px;
+            max-width: 580px;
             margin: auto;
             display: flex;
             justify-content: space-between;
@@ -225,6 +294,7 @@
     <div class="tabs">
         <button class="tab-btn active" onclick="cambiarTab('receta', this)">1. Receta</button>
         <button class="tab-btn" onclick="cambiarTab('costos', this)">2. Costos</button>
+        <button class="tab-btn" onclick="cambiarTab('insumos', this)">📦 Insumos</button>
         <button class="tab-btn" onclick="cambiarTab('conv', this)">⚖️ Onz/g</button>
         <button class="tab-btn" onclick="cambiarTab('guardadas', this)">📚 Guardadas</button>
     </div>
@@ -236,9 +306,10 @@
             <input type="text" id="nombreReceta" placeholder="Ej. Pan francés, shecas, cubiletes" oninput="recalcular()">
         </div>
         <div class="ing-head">
+            <span>Jalar insumo</span>
             <span>Ingrediente</span>
             <span>Paq (Q)</span>
-            <span>Total (g/ml)</span>
+            <span>Total</span>
             <span>Usado</span>
             <span></span>
         </div>
@@ -324,7 +395,6 @@
             </div>
         </div>
 
-        <!-- Redondeo opcional con un clic -->
         <div class="round-bar">
             <div>
                 <label>Redondear centavos (opcional)</label>
@@ -364,22 +434,98 @@
         </div>
     </div>
 
-    <!-- PESTAÑA 3: CONVERTIDOR -->
-    <div id="tab-conv" class="panel">
-        <label>Convertidor rápido (1 onza = 28.35 gramos)</label>
-        <div class="grid-2">
+    <!-- PESTAÑA 3: INVENTARIO DE MATERIA PRIMA -->
+    <div id="tab-insumos" class="panel">
+        <label>Registra o actualiza cuánto te cuesta cada paquete o saco:</label>
+        <div class="insumo-form">
             <div>
-                <label>Gramos (g)</label>
-                <input type="number" id="convG" placeholder="Ej. 100" oninput="convertir('g')">
+                <label>Nombre del insumo</label>
+                <input type="text" id="insNombre" placeholder="Ej. Harina, Azúcar">
             </div>
             <div>
-                <label>Onzas (oz)</label>
-                <input type="number" id="convOz" placeholder="Ej. 3.53" oninput="convertir('oz')">
+                <label>Costo paq (Q)</label>
+                <input type="number" id="insCosto" placeholder="200" step="0.01">
+            </div>
+            <div>
+                <label>Cant. total (g/ml)</label>
+                <input type="number" id="insTotal" placeholder="45000" step="0.01">
+            </div>
+            <button class="btn btn-add" style="width:auto; margin-top:0;" onclick="guardarInsumo()">+ Guardar</button>
+        </div>
+        <div id="listaInsumos" class="insumo-list"></div>
+    </div>
+
+    <!-- PESTAÑA 4: CONVERTIDOR RÁPIDO -->
+    <div id="tab-conv" class="panel">
+        <!-- Gramos y Onzas -->
+        <div class="conv-card">
+            <div class="conv-top">
+                <div>
+                    <label style="margin:0; color:#1f2937;">⚖️ Gramos ↔ Onzas (1 oz = 28.35 g)</label>
+                    <small style="color:#6b7280; font-size:0.7rem;" id="sentidoPeso">Sentido actual: Gramos a Onzas</small>
+                </div>
+                <button class="btn btn-invert" onclick="invertirOperacion('peso')">⇄ Invertir</button>
+            </div>
+            <div class="conv-fields" id="camposPeso">
+                <div>
+                    <label>Gramos (g)</label>
+                    <input type="number" id="convG" placeholder="Ej. 100" step="0.01" oninput="convertirPeso('g')">
+                </div>
+                <div>
+                    <label>Onzas (oz)</label>
+                    <input type="number" id="convOz" placeholder="Ej. 3.53" step="0.01" oninput="convertirPeso('oz')">
+                </div>
+            </div>
+        </div>
+
+        <!-- Mililitros y Onzas -->
+        <div class="conv-card">
+            <div class="conv-top">
+                <div>
+                    <label style="margin:0; color:#1f2937;">🥤 Mililitros ↔ Onzas (1 oz fl = 29.57 ml)</label>
+                    <small style="color:#6b7280; font-size:0.7rem;" id="sentidoVolumen">Sentido actual: Mililitros a Onzas</small>
+                </div>
+                <button class="btn btn-invert" onclick="invertirOperacion('volumen')">⇄ Invertir</button>
+            </div>
+            <div class="conv-fields" id="camposVolumen">
+                <div>
+                    <label>Mililitros (ml)</label>
+                    <input type="number" id="convMl" placeholder="Ej. 250" step="0.01" oninput="convertirVolumen('ml')">
+                </div>
+                <div>
+                    <label>Onzas líquidas (oz)</label>
+                    <input type="number" id="convOzMl" placeholder="Ej. 8.45" step="0.01" oninput="convertirVolumen('oz')">
+                </div>
+            </div>
+        </div>
+
+        <!-- Mililitros y Gramos -->
+        <div class="conv-card">
+            <div class="conv-top">
+                <div>
+                    <label style="margin:0; color:#1f2937;">🧪 Mililitros ↔ Gramos</label>
+                    <small style="color:#6b7280; font-size:0.7rem;" id="sentidoMlGr">Sentido actual: Mililitros a Gramos</small>
+                </div>
+                <button class="btn btn-invert" onclick="invertirOperacion('mlgr')">⇄ Invertir</button>
+            </div>
+            <div class="conv-fields" id="camposMlGr">
+                <div>
+                    <label>Mililitros (ml)</label>
+                    <input type="number" id="convMlGr" placeholder="Ej. 200" step="0.01" oninput="convertirMlGr('ml')">
+                </div>
+                <div>
+                    <label>Gramos (g)</label>
+                    <input type="number" id="convGrMl" placeholder="Ej. 200" step="0.01" oninput="convertirMlGr('g')">
+                </div>
+            </div>
+            <div class="densidad-row">
+                <label for="densidadMlGr">Densidad base (1.00 = agua/líquido normal):</label>
+                <input type="number" id="densidadMlGr" value="1.00" min="0.05" step="0.01" oninput="recalcularMlGr()">
             </div>
         </div>
     </div>
 
-    <!-- PESTAÑA 4: GUARDADAS Y RESPALDO -->
+    <!-- PESTAÑA 5: GUARDADAS Y RESPALDO -->
     <div id="tab-guardadas" class="panel">
         <div id="listaGuardadas"></div>
         <div class="grid-2" style="margin-top:10px;">
@@ -408,8 +554,27 @@
 <script>
     let redondeoActivo = false;
     let textoWA = "";
+    let pesoInvertido = false;
+    let volumenInvertido = false;
+    let mlGrInvertido = false;
+    let ultimoOrigenMlGr = 'ml';
+
+    function obtenerInsumos() {
+        return JSON.parse(localStorage.getItem('panV6Insumos') || '[]');
+    }
+
+    function guardarListaInsumos(lista) {
+        localStorage.setItem('panV6Insumos', JSON.stringify(lista));
+    }
 
     window.onload = function() {
+        if (!obtenerInsumos().length) {
+            guardarListaInsumos([
+                { nombre: "Harina", costo: 200, total: 45000 },
+                { nombre: "Azúcar", costo: 180, total: 50000 }
+            ]);
+        }
+        renderInsumos();
         agregarIngrediente("Harina", 200, 45000, 1000);
         renderGuardadas();
         actualizarPrevProrrateo();
@@ -420,7 +585,182 @@
         document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
         document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
         document.getElementById('tab-' + nombre).classList.add('active');
-        btn.classList.add('active');
+        if (btn) btn.classList.add('active');
+        if (nombre === 'receta') refrescarSelectoresInsumos();
+    }
+
+    function convertirPeso(tipo) {
+        const gEl = document.getElementById('convG');
+        const ozEl = document.getElementById('convOz');
+        if (tipo === 'g') {
+            const v = parseFloat(gEl.value);
+            ozEl.value = isNaN(v) ? '' : (v / 28.3495).toFixed(2);
+        } else {
+            const v = parseFloat(ozEl.value);
+            gEl.value = isNaN(v) ? '' : (v * 28.3495).toFixed(1);
+        }
+    }
+
+    function convertirVolumen(tipo) {
+        const mlEl = document.getElementById('convMl');
+        const ozEl = document.getElementById('convOzMl');
+        if (tipo === 'ml') {
+            const v = parseFloat(mlEl.value);
+            ozEl.value = isNaN(v) ? '' : (v / 29.5735).toFixed(2);
+        } else {
+            const v = parseFloat(ozEl.value);
+            mlEl.value = isNaN(v) ? '' : (v * 29.5735).toFixed(1);
+        }
+    }
+
+    function convertirMlGr(tipo) {
+        ultimoOrigenMlGr = tipo;
+        const mlEl = document.getElementById('convMlGr');
+        const grEl = document.getElementById('convGrMl');
+        const dens = Math.max(0.05, parseFloat(document.getElementById('densidadMlGr').value) || 1);
+
+        if (tipo === 'ml') {
+            const v = parseFloat(mlEl.value);
+            grEl.value = isNaN(v) ? '' : (v * dens).toFixed(1);
+        } else {
+            const v = parseFloat(grEl.value);
+            mlEl.value = isNaN(v) ? '' : (v / dens).toFixed(1);
+        }
+    }
+
+    function recalcularMlGr() {
+        const mlVal = document.getElementById('convMlGr').value;
+        const grVal = document.getElementById('convGrMl').value;
+        if (ultimoOrigenMlGr === 'ml' && mlVal !== '') convertirMlGr('ml');
+        else if (ultimoOrigenMlGr === 'g' && grVal !== '') convertirMlGr('g');
+        else if (mlVal !== '') convertirMlGr('ml');
+        else if (grVal !== '') convertirMlGr('g');
+    }
+
+    function invertirOperacion(tipo) {
+        if (tipo === 'peso') {
+            pesoInvertido = !pesoInvertido;
+            document.getElementById('camposPeso').classList.toggle('invertido', pesoInvertido);
+            document.getElementById('sentidoPeso').innerText = pesoInvertido
+                ? "Sentido actual: Onzas a Gramos"
+                : "Sentido actual: Gramos a Onzas";
+            const gVal = document.getElementById('convG').value;
+            const ozVal = document.getElementById('convOz').value;
+            if (gVal && !ozVal) convertirPeso('g');
+            else if (ozVal && !gVal) convertirPeso('oz');
+        } else if (tipo === 'volumen') {
+            volumenInvertido = !volumenInvertido;
+            document.getElementById('camposVolumen').classList.toggle('invertido', volumenInvertido);
+            document.getElementById('sentidoVolumen').innerText = volumenInvertido
+                ? "Sentido actual: Onzas a Mililitros"
+                : "Sentido actual: Mililitros a Onzas";
+            const mlVal = document.getElementById('convMl').value;
+            const ozVal = document.getElementById('convOzMl').value;
+            if (mlVal && !ozVal) convertirVolumen('ml');
+            else if (ozVal && !mlVal) convertirVolumen('oz');
+        } else {
+            mlGrInvertido = !mlGrInvertido;
+            document.getElementById('camposMlGr').classList.toggle('invertido', mlGrInvertido);
+            document.getElementById('sentidoMlGr').innerText = mlGrInvertido
+                ? "Sentido actual: Gramos a Mililitros"
+                : "Sentido actual: Mililitros a Gramos";
+            recalcularMlGr();
+        }
+    }
+
+    function guardarInsumo() {
+        const nombre = document.getElementById('insNombre').value.trim();
+        const costo = parseFloat(document.getElementById('insCosto').value);
+        const total = parseFloat(document.getElementById('insTotal').value);
+
+        if (!nombre || isNaN(costo) || isNaN(total) || total <= 0) {
+            return alert("Completa nombre, costo del paquete y cantidad total mayor a 0.");
+        }
+
+        const lista = obtenerInsumos();
+        const idx = lista.findIndex(x => x.nombre.toLowerCase() === nombre.toLowerCase());
+        const item = { nombre, costo, total };
+        if (idx >= 0) lista[idx] = item; else lista.push(item);
+
+        guardarListaInsumos(lista);
+        document.getElementById('insNombre').value = "";
+        document.getElementById('insCosto').value = "";
+        document.getElementById('insTotal').value = "";
+        renderInsumos();
+        refrescarSelectoresInsumos();
+        alert(`Insumo "${nombre}" guardado en tu lista.`);
+    }
+
+    function borrarInsumo(i) {
+        if (!confirm("¿Eliminar este insumo de tu lista?")) return;
+        const lista = obtenerInsumos();
+        lista.splice(i, 1);
+        guardarListaInsumos(lista);
+        renderInsumos();
+        refrescarSelectoresInsumos();
+    }
+
+    function cargarInsumoAFormulario(i) {
+        const ins = obtenerInsumos()[i];
+        if (!ins) return;
+        document.getElementById('insNombre').value = ins.nombre;
+        document.getElementById('insCosto').value = ins.costo;
+        document.getElementById('insTotal').value = ins.total;
+    }
+
+    function renderInsumos() {
+        const box = document.getElementById('listaInsumos');
+        const lista = obtenerInsumos();
+        if (!lista.length) {
+            box.innerHTML = '<p style="font-size:0.8rem;color:#6b7280;text-align:center;">Aún no tienes insumos registrados.</p>';
+            return;
+        }
+        box.innerHTML = lista.map((x, i) => {
+            const unit = (x.costo / x.total).toFixed(4);
+            return `
+                <div class="insumo-item">
+                    <div>
+                        <strong>${x.nombre}</strong>
+                        <span>Paq: Q${Number(x.costo).toFixed(2)} en ${x.total} (Q${unit}/u)</span>
+                    </div>
+                    <div style="display:flex;gap:5px;">
+                        <button class="btn btn-gray" style="padding:6px 8px;" onclick="cargarInsumoAFormulario(${i})">Editar</button>
+                        <button class="btn btn-del" onclick="borrarInsumo(${i})">X</button>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    function opcionesInsumosHTML(seleccionado = "") {
+        const lista = obtenerInsumos();
+        let html = `<option value="">-- Insumo --</option>`;
+        lista.forEach((x, idx) => {
+            const sel = seleccionado && seleccionado.toLowerCase() === x.nombre.toLowerCase() ? "selected" : "";
+            html += `<option value="${idx}" ${sel}>${x.nombre} (Q${Number(x.costo).toFixed(2)})</option>`;
+        });
+        return html;
+    }
+
+    function refrescarSelectoresInsumos() {
+        document.querySelectorAll('.ing-row').forEach(fila => {
+            const nomActual = fila.querySelector('.i-nom').value.trim();
+            const sel = fila.querySelector('.i-sel');
+            sel.innerHTML = opcionesInsumosHTML(nomActual);
+        });
+    }
+
+    function alElegirInsumo(selectEl) {
+        const fila = selectEl.parentElement;
+        const idx = parseInt(selectEl.value, 10);
+        if (isNaN(idx)) return;
+        const ins = obtenerInsumos()[idx];
+        if (!ins) return;
+
+        fila.querySelector('.i-nom').value = ins.nombre;
+        fila.querySelector('.i-cos').value = ins.costo;
+        fila.querySelector('.i-tot').value = ins.total;
+        recalcular();
     }
 
     function toggleRedondeo() {
@@ -466,22 +806,11 @@
         recalcular();
     }
 
-    function convertir(tipo) {
-        const gEl = document.getElementById('convG');
-        const ozEl = document.getElementById('convOz');
-        if (tipo === 'g') {
-            const v = parseFloat(gEl.value);
-            ozEl.value = isNaN(v) ? '' : (v / 28.3495).toFixed(2);
-        } else {
-            const v = parseFloat(ozEl.value);
-            gEl.value = isNaN(v) ? '' : (v * 28.3495).toFixed(1);
-        }
-    }
-
     function agregarIngrediente(nom="", costo="", total="", usado="") {
         const div = document.createElement('div');
         div.className = 'ing-row';
         div.innerHTML = `
+            <select class="i-sel" onchange="alElegirInsumo(this)">${opcionesInsumosHTML(nom)}</select>
             <input type="text" class="i-nom" placeholder="Ingrediente" value="${nom}" oninput="recalcular()">
             <input type="number" class="i-cos" placeholder="Q" step="0.01" value="${costo}" oninput="recalcular()">
             <input type="number" class="i-tot" placeholder="Total" step="0.01" value="${total}" oninput="recalcular()">
@@ -669,11 +998,16 @@
     }
 
     function exportarJSON() {
-        const lista = JSON.parse(localStorage.getItem('panV4Recetas') || '[]');
-        if (!lista.length) return alert("No hay recetas guardadas para respaldar.");
+        const respaldo = {
+            recetas: JSON.parse(localStorage.getItem('panV4Recetas') || '[]'),
+            insumos: obtenerInsumos()
+        };
+        if (!respaldo.recetas.length && !respaldo.insumos.length) {
+            return alert("No hay recetas ni insumos guardados para respaldar.");
+        }
         const a = document.createElement('a');
-        a.href = URL.createObjectURL(new Blob([JSON.stringify(lista, null, 2)], { type: "application/json" }));
-        a.download = "respaldo_recetas_pan.json";
+        a.href = URL.createObjectURL(new Blob([JSON.stringify(respaldo, null, 2)], { type: "application/json" }));
+        a.download = "respaldo_panaderia.json";
         a.click();
     }
 
@@ -683,16 +1017,29 @@
         const reader = new FileReader();
         reader.onload = ev => {
             try {
-                const imp = JSON.parse(ev.target.result);
-                if (!Array.isArray(imp)) throw new Error();
-                const cur = JSON.parse(localStorage.getItem('panV4Recetas') || '[]');
-                imp.forEach(r => {
+                const parsed = JSON.parse(ev.target.result);
+                const impRecetas = Array.isArray(parsed) ? parsed : (parsed.recetas || []);
+                const impInsumos = Array.isArray(parsed) ? [] : (parsed.insumos || []);
+
+                const curRec = JSON.parse(localStorage.getItem('panV4Recetas') || '[]');
+                impRecetas.forEach(r => {
                     if (!r.nombre) return;
-                    const idx = cur.findIndex(x => x.nombre.toLowerCase() === r.nombre.toLowerCase());
-                    if (idx >= 0) cur[idx] = r; else cur.push(r);
+                    const idx = curRec.findIndex(x => x.nombre.toLowerCase() === r.nombre.toLowerCase());
+                    if (idx >= 0) curRec[idx] = r; else curRec.push(r);
                 });
-                localStorage.setItem('panV4Recetas', JSON.stringify(cur));
+                localStorage.setItem('panV4Recetas', JSON.stringify(curRec));
+
+                const curIns = obtenerInsumos();
+                impInsumos.forEach(ins => {
+                    if (!ins.nombre) return;
+                    const idx = curIns.findIndex(x => x.nombre.toLowerCase() === ins.nombre.toLowerCase());
+                    if (idx >= 0) curIns[idx] = ins; else curIns.push(ins);
+                });
+                guardarListaInsumos(curIns);
+
                 renderGuardadas();
+                renderInsumos();
+                refrescarSelectoresInsumos();
                 alert("Respaldo cargado con éxito.");
             } catch {
                 alert("El archivo seleccionado no es un respaldo válido.");
